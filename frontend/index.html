@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuShield — AI Legal Contract Auditor</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">⚖️</span>
+                <span class="logo-text">DocuShield</span>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-link active" data-tab="dashboard">Dashboard</a>
+                <a href="#" class="nav-link" data-tab="review">Review</a>
+                <a href="#" class="nav-link" data-tab="batch">Batch Review</a>
+                <a href="#" class="nav-link" data-tab="chat">Legal AI</a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="token-badge">
+                <span class="token-icon">⚡</span>
+                <span class="token-count" id="tokenCount">0</span>
+                <span class="token-label">tokens today</span>
+            </div>
+            <div class="status-dot" id="statusDot"></div>
+        </div>
+    </header>
+
+    <!-- Dashboard Tab -->
+    <section class="tab-content active" id="tab-dashboard">
+        <div class="dashboard">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="statTokens">0</div>
+                    <div class="stat-label">Tokens Consumed</div>
+                    <div class="stat-bar"><div class="stat-bar-fill" id="tokenBar"></div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-value" id="statCalls">0</div>
+                    <div class="stat-label">API Calls</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-value" id="statReviews">0</div>
+                    <div class="stat-label">Contracts Reviewed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏱️</div>
+                    <div class="stat-value" id="statUptime">0h</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+            </div>
+
+            <!-- Agent Breakdown -->
+            <div class="panel">
+                <h3 class="panel-title">Agent Token Distribution</h3>
+                <div class="agent-grid" id="agentGrid">
+                    <div class="agent-card" data-agent="clause_extract">
+                        <div class="agent-name">Clause Extractor</div>
+                        <div class="agent-tokens">0</div>
+                        <div class="agent-bar"><div class="agent-bar-fill"></div></div>
+                    </div>
+                    <div class="agent-card" data-agent="risk_score">
+                        <div class="agent-name">Risk Scorer</div>
+                        <div class="agent-tokens">0</div>
+                        <div class="agent-bar"><div class="agent-bar-fill"></div></div>
+                    </div>
+                    <div class="agent-card" data-agent="juris_check">
+                        <div class="agent-name">Jurisdiction Checker</div>
+                        <div class="agent-tokens">0</div>
+                        <div class="agent-bar"><div class="agent-bar-fill"></div></div>
+                    </div>
+                    <div class="agent-card" data-agent="redline_gen">
+                        <div class="agent-name">Redline Writer</div>
+                        <div class="agent-tokens">0</div>
+                        <div class="agent-bar"><div class="agent-bar-fill"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trend Chart -->
+            <div class="panel">
+                <h3 class="panel-title">7-Day Token Trend</h3>
+                <div class="trend-chart" id="trendChart"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Review Tab -->
+    <section class="tab-content" id="tab-review">
+        <div class="review-container">
+            <div class="review-input">
+                <h3>Paste Contract Text</h3>
+                <textarea id="contractInput" placeholder="Paste your contract text here, or upload a .txt/.md/.docx file below...
+
+Sample formats supported:
+- Master Service Agreements (MSAs)
+- Non-Disclosure Agreements (NDAs)
+- Statement of Work (SOWs)
+- License Agreements
+- Employment Contracts"></textarea>
+                <div class="review-actions">
+                    <input type="file" id="fileInput" accept=".txt,.md,.docx" style="display:none">
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">📎 Upload File</button>
+                    <input type="text" id="contractName" placeholder="Contract name (optional)">
+                    <button class="btn btn-primary" id="reviewBtn">Review Contract</button>
+                </div>
+            </div>
+            <div class="review-output" id="reviewOutput">
+                <div class="empty-state">
+                    <div class="empty-icon">⚖️</div>
+                    <div class="empty-text">Review results will appear here</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Batch Tab -->
+    <section class="tab-content" id="tab-batch">
+        <div class="batch-container">
+            <h3>Batch Contract Review</h3>
+            <p class="hint">Upload up to 10 contracts for parallel multi-agent review.</p>
+            <div class="batch-uploader" id="batchUploader">
+                <input type="file" id="batchFiles" multiple accept=".txt,.md,.docx" style="display:none">
+                <div class="uploader-icon">📂</div>
+                <div class="uploader-text">Drag & drop or click to select files</div>
+                <button class="btn btn-secondary" onclick="document.getElementById('batchFiles').click()">Choose Files</button>
+            </div>
+            <div class="batch-list" id="batchList"></div>
+            <button class="btn btn-primary" id="batchReviewBtn" style="margin-top:16px" disabled>Run Batch Review</button>
+            <div class="batch-results" id="batchResults"></div>
+        </div>
+    </section>
+
+    <!-- Chat Tab -->
+    <section class="tab-content" id="tab-chat">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message assistant">
+                    <div class="chat-avatar">⚖️</div>
+                    <div class="chat-bubble">
+                        Hello! I'm DocuShield's legal AI assistant, powered by Xiaomi MiMo v2.5 Pro. Ask me about contract clauses, risk assessment, jurisdiction, or anything else legal-tech related.
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-wrapper">
+                <textarea id="chatInput" placeholder="Ask about a clause, risk pattern, or legal concept..." rows="2"></textarea>
+                <button class="btn btn-primary" id="chatSendBtn">Send</button>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
